@@ -235,3 +235,7 @@ Warmly welcomed:
 
 Made with ❤️ by [Jędrzej Lewandowski](https://jblewandowski.com/).
 
+## Admins
+
+- Sofiene Laadhari (@Sof31t)
+- Wojtek Lukaszuk (@wojteklu)
