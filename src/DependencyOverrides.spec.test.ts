@@ -29,8 +29,9 @@ function majorOf(pkg: string, fromDir: string): number {
     return parseInt(String(pkgJson.version).split(".")[0], 10);
 }
 
-const firebaseAdminDir = packageDir("firebase-admin", __dirname);
-const storageDir = packageDir("@google-cloud/storage", firebaseAdminDir);
+// Looked up inside each test, so a missing package fails its own tests, not the mocha load of all specs.
+const firebaseAdminDir = () => packageDir("firebase-admin", __dirname);
+const storageDir = () => packageDir("@google-cloud/storage", firebaseAdminDir());
 
 interface AuthRequest {
     method: string;
@@ -63,13 +64,13 @@ describe("Dependency overrides", () => {
         });
 
         it("firebase-admin resolves the overridden major 3", () => {
-            expect(majorOf("@fastify/busboy", firebaseAdminDir)).to.equal(3);
+            expect(majorOf("@fastify/busboy", firebaseAdminDir())).to.equal(3);
         });
 
         it("firebase-admin HttpClient splits a multipart response with busboy Dicer", async () => {
             // Absolute path: the firebase-admin exports map hides lib/utils, but HttpClient is the
             // class that calls `new busboy.Dicer({ boundary })` in production (batch messaging).
-            const { HttpClient } = require(path.join(firebaseAdminDir, "lib", "utils", "api-request.js"));
+            const { HttpClient } = require(path.join(firebaseAdminDir(), "lib", "utils", "api-request.js"));
             const client = new HttpClient(null);
             const resp = await client.send({ method: "GET", url: `http://127.0.0.1:${port}/batch` });
             expect(resp.status).to.equal(200);
@@ -91,11 +92,11 @@ describe("Dependency overrides", () => {
         });
 
         it("@google-cloud/storage resolves the overridden major 5", () => {
-            expect(majorOf("fast-xml-parser", storageDir)).to.equal(5);
+            expect(majorOf("fast-xml-parser", storageDir())).to.equal(5);
         });
 
         it("TransferManager parses the upload id from XML and builds the completion XML", async () => {
-            const { Storage, TransferManager } = require(storageDir);
+            const { Storage, TransferManager } = require(storageDir());
             const storage = new Storage({ projectId: "test-project" });
             const requests: AuthRequest[] = [];
             // Stub the auth client that XMLMultiPartUploadHelper calls: no network, no credentials.
